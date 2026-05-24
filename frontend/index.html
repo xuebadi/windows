@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:;">
+    <title>🎓 学霸帝AI</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- 下载弹窗 -->
+    <div id="download-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-icon">📥</div>
+                <h2>首次运行 - 下载模型</h2>
+                <p class="modal-desc">学霸帝AI需要下载约8.5GB的模型文件，请确保网络畅通</p>
+            </div>
+
+            <div class="model-list">
+                <div class="model-item">
+                    <div class="model-info">
+                        <span class="model-name">🤖 主模型 (llm.mnn.weight)</span>
+                        <span class="model-size">约 8.0 GB</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="llm-progress-bar" class="progress-fill" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span id="llm-progress-text">等待下载...</span>
+                        <span id="llm-progress-pct">0%</span>
+                    </div>
+                </div>
+
+                <div class="model-item">
+                    <div class="model-info">
+                        <span class="model-name">👁️ 视觉投影器 (visual.mnn.weight)</span>
+                        <span class="model-size">约 400 MB</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="visual-progress-bar" class="progress-fill" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span id="visual-progress-text">等待下载...</span>
+                        <span id="visual-progress-pct">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button id="btn-start-download" class="btn btn-primary">▶ 开始下载</button>
+                <button id="btn-cancel-download" class="btn btn-secondary hidden">✕ 取消下载</button>
+                <button id="btn-close-modal" class="btn btn-secondary hidden">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载弹窗 -->
+    <div id="loading-modal" class="modal hidden">
+        <div class="modal-content loading-content">
+            <div class="spinner"></div>
+            <h2 id="loading-text">正在加载模型...</h2>
+            <p id="loading-subtext">首次加载可能需要3-5分钟，请耐心等待</p>
+            <div class="loading-progress-bar">
+                <div id="model-load-progress" class="progress-fill" style="width: 0%"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主界面 -->
+    <div class="app">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon">🎓</span>
+                    <span class="logo-text">学霸帝AI</span>
+                </div>
+            </div>
+
+            <div class="sidebar-content">
+                <button id="btn-new-chat" class="sidebar-btn">
+                    <span>✨</span> 新建对话
+                </button>
+
+                <div class="status-card">
+                    <div class="status-title">📊 系统状态</div>
+                    <div class="status-row">
+                        <span>后端:</span>
+                        <span id="backend-status" class="status-tag offline">离线</span>
+                    </div>
+                    <div class="status-row">
+                        <span>模型:</span>
+                        <span id="model-status" class="status-tag offline">未加载</span>
+                    </div>
+                    <div class="status-row">
+                        <span>模型文件:</span>
+                        <span id="model-files-status" class="status-tag offline">无</span>
+                    </div>
+                </div>
+
+                <div class="sidebar-actions">
+                    <button id="btn-open-models-dir" class="sidebar-btn-small" title="打开模型目录">
+                        📁 模型目录
+                    </button>
+                    <button id="btn-reload-model" class="sidebar-btn-small" title="重新加载模型">
+                        🔄 重新加载
+                    </button>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="version-info">Qwen3.5-4B + MNN v1.0.0</div>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 聊天头部 -->
+            <header class="chat-header">
+                <div class="chat-title">
+                    <h1 id="chat-title">🤖 智能助手</h1>
+                </div>
+                <div class="header-actions">
+                    <button id="btn-toggle-images" class="header-btn" title="上传图片">
+                        🖼️ 添加图片
+                    </button>
+                </div>
+            </header>
+
+            <!-- 聊天区域 -->
+            <div id="chat-container" class="chat-container">
+                <!-- 欢迎消息 -->
+                <div id="welcome-screen" class="welcome-screen">
+                    <div class="welcome-icon">🎓</div>
+                    <h2>欢迎使用学霸帝AI</h2>
+                    <p>基于 Qwen3.5-4B + MNN 的本地多模态智能助手</p>
+                    <div class="feature-list">
+                        <div class="feature-item">💬 智能对话问答</div>
+                        <div class="feature-item">🖼️ 图片内容理解</div>
+                        <div class="feature-item">🔒 完全本地运行</div>
+                        <div class="feature-item">⚡ MNN高速推理</div>
+                    </div>
+                </div>
+
+                <!-- 消息列表 -->
+                <div id="message-list" class="message-list hidden"></div>
+
+                <!-- 图片预览区 -->
+                <div id="image-preview-area" class="image-preview-area hidden">
+                    <div class="preview-header">
+                        <span>🖼️ 已选择图片 (<span id="image-count">0</span>)</span>
+                        <button id="btn-clear-images" class="btn-text">清除全部</button>
+                    </div>
+                    <div id="image-thumbnails" class="image-thumbnails"></div>
+                </div>
+            </div>
+
+            <!-- 输入区域 -->
+            <div class="input-area">
+                <div id="input-container" class="input-container">
+                    <textarea
+                        id="message-input"
+                        placeholder="输入消息... (Shift+Enter 换行，Enter 发送)"
+                        rows="1"
+                        autofocus
+                    ></textarea>
+                    <button id="btn-attach" class="input-btn" title="添加图片">🖼️</button>
+                    <button id="btn-send" class="input-btn primary" title="发送">
+                        <span id="send-icon">➤</span>
+                        <span id="send-spinner" class="spinner-small hidden"></span>
+                    </button>
+                    <button id="btn-stop" class="input-btn danger hidden" title="停止生成">
+                        ⏹
+                    </button>
+                </div>
+                <div class="input-hint">
+                    <span id="input-hint-text">按 Enter 发送 · 支持上传图片</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 隐藏的文件input -->
+    <input type="file" id="file-input" accept="image/*" multiple style="display: none;">
+
+    <script src="renderer.js"></script>
+</body>
+</html>

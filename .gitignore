@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Build output
+frontend/dist/
+backend/dist/
+backend/build/
+backend/*.spec
+backend/pyinstaller.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Models (large files, download separately)
+backend/models/*.mnn.weight
+backend/models/*.mnn.config

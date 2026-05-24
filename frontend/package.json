@@ -1,0 +1,55 @@
+{
+  "name": "xueba-emperor-mnn",
+  "version": "1.0.0",
+  "description": "🎓 学霸帝AI - 本地多模态助手 (Qwen3.5 + MNN)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --remote-debugging-port=9222",
+    "build": "electron-builder --win --x64",
+    "pack": "electron-builder --dir"
+  },
+  "build": {
+    "appId": "com.xueba.emperor.mnn",
+    "productName": "学霸帝AI",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}",
+      "!**/node_modules/*/{test,__tests__,tests,powered-test,example,examples}",
+      "!**/node_modules/.bin"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "学霸帝AI"
+    },
+    "extraResources": [
+      {
+        "from": "../backend/dist/xueba_backend.exe",
+        "to": "backend/xueba_backend.exe"
+      },
+      {
+        "from": "../backend/models",
+        "to": "backend/models"
+      }
+    ]
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  }
+}
